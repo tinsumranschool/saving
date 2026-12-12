@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Super Admin - จัดการออมทรัพย์</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #10b981;
+    --primary-hover: #059669;
+    --bg-gradient: linear-gradient(135deg, #ecfdf5 0%, #e0f2fe 100%);
+    --card-bg: #ffffff;
+    --text-main: #1e293b;
+    --text-muted: #64748b;
+    --border-color: #e2e8f0;
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'Inter','Sarabun',-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased;
+    background: var(--bg-gradient);
+    background-attachment: fixed;
+    color:var(--text-main);
+  }
+  .container{max-width:1400px;margin:0 auto;padding:16px}
+  .card{
+    background:var(--card-bg);
+    border-radius:16px;
+    box-shadow:0 4px 20px rgba(0,0,0,.05);
+    padding:20px;
+    margin-bottom:16px;
+    border: 1px solid rgba(255,255,255,0.5);
+  }
+  h1,h2,h3{display:flex;align-items:center}
+  h1{font-size:1.3rem;color:var(--text-main);margin-bottom:12px}
+  h2{font-size:1.1rem;color:#334155;margin-bottom:12px}
+  h3{font-size:1rem;color:#475569;margin-bottom:8px;gap:6px}
+  .login-box{max-width:400px;margin:100px auto;text-align:center}
+  .login-box h1{justify-content:center}
+  input,select,textarea{
+    width:100%;padding:10px;
+    border:1px solid var(--border-color);
+    border-radius:8px;
+    font-family:inherit;font-size:0.95rem;margin-bottom:10px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  input:focus,select:focus{
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+  }
+  button{
+    background:var(--primary);color:#fff;border:none;
+    padding:10px 20px;border-radius:8px;font-size:1rem;font-weight:600;
+    cursor:pointer;font-family:inherit;
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    transition: background 0.2s, transform 0.1s;
+    box-shadow: 0 2px 4px rgba(16, 185, 129, 0.2);
+  }
+  button:hover{background:var(--primary-hover)}
+  button:active{transform: scale(0.98)}
+  button:disabled{opacity:.6;cursor:not-allowed}
+
+  .btn-red{background:#ef4444; box-shadow: 0 2px 4px rgba(239, 68, 68, 0.2);}
+  .btn-red:hover{background:#dc2626}
+  .btn-fb{background:#1877f2; box-shadow: 0 2px 4px rgba(24, 119, 242, 0.25);}
+  .btn-fb:hover{background:#1565d8}
+  .btn-gray{background:#64748b; box-shadow: 0 2px 4px rgba(100, 116, 139, 0.2);}
+  .btn-gray:hover{background:#475569}
+
+  .hidden{display:none!important}
+  .header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+
+  /* ---------- ไอคอน (SVG) ---------- */
+  .ico{width:1.15em;height:1.15em;fill:currentColor;flex-shrink:0;display:inline-block;vertical-align:-0.2em}
+  .app-icon{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:36px;height:36px;border-radius:11px;color:#fff;margin-right:10px;flex-shrink:0;
+    box-shadow:0 3px 8px rgba(0,0,0,.15);
+  }
+  .app-icon .ico{width:21px;height:21px;vertical-align:0}
+  .app-icon.sm{width:28px;height:28px;border-radius:9px;margin-right:8px}
+  .app-icon.sm .ico{width:17px;height:17px}
+  .ig{background:linear-gradient(135deg,#2dd4bf 0%,#0ea5e9 100%)}
+  .fb{background:#1877f2}
+  .green{background:linear-gradient(135deg,#34d399,#059669)}
+  .icon-btn{
+    width:32px;height:32px;padding:0;border-radius:50%;
+    display:inline-flex;align-items:center;justify-content:center;
+  }
+  .icon-btn .ico{width:17px;height:17px;vertical-align:0}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .spin{animation:spin 1.2s linear infinite}
+
+  .table-wrap{overflow:auto;border:1px solid var(--border-color);border-radius:12px}
+  table{width:100%;border-collapse:collapse;font-size:0.9rem}
+  th,td{padding:10px;text-align:left;border-bottom:1px solid var(--border-color)}
+  th{background:#f8fafc;font-weight:600;color:#334155;position:sticky;top:0;z-index:1}
+  tbody tr:nth-child(even){background:#f8fafc}
+  tbody tr:hover{background:#ecfdf5}
+  th,td{white-space:nowrap}
+  .acts{display:flex;gap:.45em}
+  table .icon-btn{width:30px;height:30px}
+
+  .pick-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+  .lbl{display:flex;align-items:center;gap:5px;font-size:0.8rem;color:var(--text-muted);margin-bottom:6px;text-align:left;font-weight:600}
+  .lbl .cnt{margin-left:auto;background:#e0f2fe;color:#075985;border-radius:10px;padding:1px 8px;font-size:.72rem}
+
+  /* ---------- วงล้อเลือกชื่อ (สไตล์ตั้งปลุก iPhone) ---------- */
+  .wheel{
+    --ih:30px; --half:1;
+    position:relative;
+    height:calc(var(--ih) * (var(--half) * 2 + 1));
+    border-radius:14px;background:#f1f5f9;overflow:hidden;
+    user-select:none;-webkit-user-select:none;
+    min-width:0;
+  }
+  .wheel-scroll{
+    height:100%;overflow-y:scroll;
+    scroll-snap-type:y mandatory;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch;
+    overscroll-behavior:contain;touch-action:pan-y;
+    padding:calc(var(--ih) * var(--half)) 0;
+    cursor:default;
+  }
+  .wheel-scroll::-webkit-scrollbar{display:none}
+  .wheel-item{
+    height:var(--ih);line-height:var(--ih);
+    scroll-snap-align:center;scroll-snap-stop:always;
+    text-align:center;padding:0 12px;
+    font-size:.92rem;font-weight:600;color:var(--text-main);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    will-change:transform,opacity;
+  }
+  .wheel-hl{
+    position:absolute;left:6px;right:6px;
+    top:calc(var(--ih) * var(--half));height:var(--ih);
+    background:rgba(16,185,129,.14);border:1px solid rgba(16,185,129,.4);
+    border-radius:10px;pointer-events:none;z-index:1;
+  }
+  .wheel::before,.wheel::after{
+    content:'';position:absolute;left:0;right:0;z-index:2;pointer-events:none;
+    height:calc(var(--ih) * var(--half) * .9);
+  }
+  .wheel::before{top:0;background:linear-gradient(#f1f5f9,rgba(241,245,249,0))}
+  .wheel::after{bottom:0;background:linear-gradient(rgba(241,245,249,0),#f1f5f9)}
+
+  .form-box{background:#f8fafc;padding:16px;border-radius:12px;margin-bottom:16px;border:1px solid var(--border-color)}
+  .form-box.editing{background:#fffbeb;border-color:#f59e0b}
+  .status{font-weight:bold;padding:4px 10px;border-radius:999px;font-size:0.8rem;display:inline-flex;align-items:center;gap:5px}
+  .status .ico{width:15px;height:15px;vertical-align:0}
+  .status-ok{background:#d1fae5;color:#065f46}
+  .status-err{background:#fee2e2;color:#991b1b}
+  .status-info{background:#e0f2fe;color:#075985}
+  html{-webkit-text-size-adjust:100%}
+  input,select{min-width:0;max-width:100%}
+  .pick-row>div{min-width:0}
+
+  .form-group-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .form-col-date { display: flex; flex-direction: column; }
+  .form-col-money { display: contents; }
+  .form-col-money > div { display: flex; flex-direction: column; }
+  .form-group-row input { margin-bottom: 0; }
+
+  #cuteArt {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    margin-top: 6px;
+    min-height: 0;
+    padding-bottom: 0;
+  }
+  .scene-svg { width: 100%; max-width: 360px; height: 100px; }
+
+  /* Animations */
+  @keyframes float { 0% { transform: translateY(0px); } 50% { transform: translateY(-6px); } 100% { transform: translateY(0px); } }
+  @keyframes dropCoin { 0% { transform: translateY(-20px); opacity: 0; } 20% { opacity: 1; } 80% { transform: translateY(40px); opacity: 1; } 100% { transform: translateY(50px); opacity: 0; } }
+  @keyframes sparkle { 0%, 100% { opacity: 0.2; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1.2); } }
+  @keyframes sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+  @keyframes growBar { 0%, 100% { transform: scaleY(0.8); } 50% { transform: scaleY(1.1); } }
+  @keyframes bounceArrow { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+  @keyframes pulseCoin { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.1); opacity: 0.8; } }
+
+  .float-group { animation: float 3s ease-in-out infinite; }
+  .coin { animation: dropCoin 2s linear infinite; }
+  .coin:nth-child(2) { animation-delay: 1s; }
+  .star { animation: sparkle 1.5s ease-in-out infinite; }
+  .star:nth-child(2) { animation-delay: 0.5s; }
+  .star:nth-child(3) { animation-delay: 1s; }
+  .tree-group { animation: sway 4s ease-in-out infinite; transform-origin: 50px 120px; }
+  .coin-pulse { animation: pulseCoin 2s ease-in-out infinite; transform-origin: center; }
+  .bar { animation: growBar 2s ease-in-out infinite alternate; transform-origin: bottom; }
+  .bar1 { animation-delay: 0s; }
+  .bar2 { animation-delay: 0.3s; }
+  .bar3 { animation-delay: 0.6s; }
+  .arrow-anim { animation: bounceArrow 1.5s ease-in-out infinite; }
+
+  /* --- ล็อกให้เห็นทั้งหมดในหน้าจอเดียว (ทุกอุปกรณ์) --- */
+  html, body{height:100%;height:100dvh;overflow:hidden;position:fixed;inset:0;width:100%;overscroll-behavior:none}
+  .container{height:100%;display:flex;flex-direction:column;overflow:hidden;padding:10px}
+  .login-box{margin:auto;max-height:100%;overflow-y:auto;width:100%}
+  #adminView{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+  #adminView > .card{flex-shrink:0;padding:12px;margin-bottom:8px}
+  #txSection{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;margin-bottom:0}
+  #txSection > div:first-child{flex-shrink:0}
+  #txSection h2{margin-bottom:8px}
+  #formBox{flex-shrink:0;padding:12px;margin-bottom:8px}
+  .form-group-row{margin-bottom:8px}
+  .table-wrap{flex:0 1 auto;min-height:0}
+  #cuteArt{flex:1 1 0;min-height:0;overflow:hidden;align-items:center;margin-top:6px}
+  .scene-svg{height:100%;max-height:110px;width:auto;max-width:360px}
+  .pick-card{display:flex;align-items:center;gap:12px}
+  .pick-card .pick-row{flex:1;min-width:0}
+  .pick-card .app-icon{width:46px;height:46px;border-radius:14px;margin:0}
+  .pick-card .app-icon .ico{width:26px;height:26px}
+
+  /* --- ปรับแต่งหน้าจอมือถือ --- */
+  @media (max-width:700px){
+    html, body {
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      overscroll-behavior: none;
+    }
+    .container {
+      max-width: none;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      padding: 6px;
+      overflow: hidden;
+    }
+    .login-box{margin:auto;max-height:100%;overflow-y:auto}
+
+    #adminView {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .header { justify-content: center; margin-bottom: 6px; flex-shrink: 0; }
+    #adminView > .card {
+      flex-shrink: 0;
+      padding: 10px;
+      border-radius: 12px;
+      margin-bottom: 6px;
+    }
+
+    #txSection {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      margin-bottom: 0;
+      padding: 10px;
+    }
+    #txSection > div:first-child { flex-shrink: 0; margin-bottom: 4px; }
+    #formBox { flex-shrink: 0; padding: 8px; margin-bottom: 4px; }
+    h1{font-size:1rem;margin-bottom:0}
+    h2{font-size:0.95rem;margin-bottom:6px}
+    h3{font-size:0.9rem;margin-bottom:4px}
+    .app-icon{width:28px;height:28px;border-radius:9px;margin-right:8px}
+    .app-icon .ico{width:17px;height:17px}
+    .app-icon.sm{width:24px;height:24px;border-radius:8px;margin-right:6px}
+    .app-icon.sm .ico{width:15px;height:15px}
+
+    input,select,textarea{font-size:14px;min-height:32px;padding:4px 8px;margin-bottom:4px}
+    input[type=date]{-webkit-appearance:none;appearance:none;text-align:left}
+    button{min-height:32px;padding:4px 10px;font-size:0.85rem}
+
+    .pick-row{grid-template-columns:1fr 1fr;gap:6px}
+    .pick-card{gap:8px}
+    .pick-card .app-icon{width:34px;height:34px;border-radius:11px}
+    .pick-card .app-icon .ico{width:20px;height:20px}
+    .wheel{--ih:28px;--half:1}
+    .wheel-item{font-size:.85rem;padding:0 6px}
+    .lbl{font-size:.7rem;margin-bottom:3px}
+
+    .form-group-row { display: block; margin-bottom: 4px; }
+    .form-col-date { display: block; margin-bottom: 4px; }
+    .form-col-money { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 4px; }
+    .form-group-row input { margin-bottom: 4px; }
+    #saveBtn{flex:1;width:100%;margin-top:2px}
+
+    .table-wrap{
+      flex: 0 0 auto;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      margin-top: 4px;
+    }
+    table{table-layout:fixed;width:100%;font-size:11px}
+    th,td{padding:5px 2px;white-space:normal;text-align:center;word-break:break-word}
+
+    th:nth-child(1),td:nth-child(1){width:16%; white-space:nowrap; font-size:10px;}
+    th:nth-child(2),td:nth-child(2){width:11%}
+    th:nth-child(3),td:nth-child(3){width:9%}
+    th:nth-child(4),td:nth-child(4){width:9%}
+    th:nth-child(5),td:nth-child(5){width:9%}
+    th:nth-child(6),td:nth-child(6){width:11%}
+    th:nth-child(7),td:nth-child(7){width:15%}
+    th:nth-child(8),td:nth-child(8){width:20%}
+
+    .acts{justify-content:center;gap:4px}
+    table .icon-btn{width:24px;height:24px;min-height:0}
+    table .icon-btn .ico{width:13px;height:13px}
+
+    #cuteArt {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      margin-top: 10px;
+      padding-bottom: 0;
+      opacity: 0.9;
+    }
+    .scene-svg { height: 100%; max-height: 110px; width: auto; }
+  }
+
+  /* ================= ธีมพรีเมียม ทอง · ขาว ================= */
+  :root{
+    --ink:#2a2216; --ink-2:#3d3425; --slate:#6b5d45; --mute:#8c7d60;
+    --line:#ece2cb; --line-2:#f4eddc; --paper:#ffffff; --cream:#fbf7ee;
+    --gold:#b8893b; --gold-2:#c9983f; --gold-soft:#e6c27a; --gold-deep:#8a6420;
+    --gold-grad:linear-gradient(135deg,#f0d28b 0%,#c9983f 55%,#a87a2a 100%);
+    --pos:#0f9d6b; --neg:#c0392b; --amb:#b7791f;
+  }
+  body{
+    background:
+      radial-gradient(1100px 480px at 50% -140px,rgba(201,152,63,.16),transparent 70%),
+      linear-gradient(180deg,#fffdf8 0%,#f8f1e1 100%);
+    background-attachment:fixed;color:var(--ink);letter-spacing:.005em;
+  }
+  .card{
+    background:var(--paper);border:1px solid var(--line);border-radius:16px;
+    box-shadow:0 1px 2px rgba(120,90,30,.05),0 10px 30px rgba(168,122,42,.10);
+  }
+  table,input,.wheel-item,.status{font-variant-numeric:tabular-nums}
+
+  /* โลโก้ */
+  .app-icon{box-shadow:none}
+  .app-icon.ig{
+    background:var(--gold-grad);color:#fff;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.4),0 6px 14px rgba(168,122,42,.35);
+  }
+  .app-icon.green,.app-icon.fb{background:var(--cream);color:var(--gold-deep);box-shadow:inset 0 0 0 1px var(--line)}
+  #txTitle{color:var(--ink);font-weight:600;letter-spacing:.01em}
+  .login-box h1{color:var(--ink)}
+
+  /* วงเลื่อน */
+  .wheel{--wbg:#f8f3e7;background:var(--wbg);border:1px solid var(--line)}
+  #wheelR,#wheelS{--wbg:#f8f3e7}
+  .wheel::before{background:linear-gradient(var(--wbg) 15%,rgba(248,243,231,0))}
+  .wheel::after{background:linear-gradient(rgba(248,243,231,0),var(--wbg) 85%)}
+  .wheel-hl,#wheelR .wheel-hl,#wheelS .wheel-hl{
+    background:#fff;border:1.5px solid var(--gold-2);border-radius:11px;
+    box-shadow:0 1px 3px rgba(120,90,30,.10),0 4px 12px rgba(201,152,63,.18);
+  }
+  .wheel-scroll{z-index:3;position:relative}
+  .wheel-item{color:var(--ink);font-weight:600}
+  .wheel, .wheel-scroll, .wheel-item{cursor:default}
+  .lbl{color:var(--mute);font-weight:600;letter-spacing:.02em}
+  .lbl .ico{color:var(--gold-2)}
+  .lbl .cnt{background:var(--gold-grad);color:#fff;font-weight:600}
+
+  /* ฟอร์ม */
+  .form-box{background:var(--cream);border:1px solid var(--line);border-radius:14px}
+  .form-box.editing{background:#fff6e0;border-color:#e6c27a}
+  #formTitle{color:var(--ink);font-weight:600}
+  #formTitle .ico{color:var(--gold-2)}
+  .form-group-row .lbl{color:var(--mute)}
+  input,select{background:#fff;border:1px solid #e4d8bd;color:var(--ink)}
+  input:focus,select:focus{border-color:var(--gold-2);box-shadow:0 0 0 4px rgba(201,152,63,.18)}
+  #addDeposit{color:var(--pos)!important}
+  #addWithdraw{color:var(--neg)!important}
+  #addTransfer{color:var(--amb)!important}
+  #addDeposit,#addWithdraw,#addTransfer,#addDate{border:1px solid #e4d8bd;background:#fff}
+  #addDeposit:focus{border-color:var(--pos);box-shadow:0 0 0 4px rgba(15,157,107,.13)}
+  #addWithdraw:focus{border-color:var(--neg);box-shadow:0 0 0 4px rgba(192,57,43,.13)}
+  #addTransfer:focus{border-color:var(--amb);box-shadow:0 0 0 4px rgba(183,121,31,.16)}
+  input::placeholder{color:#b9ab8e;font-weight:500}
+
+  /* คำแนะนำ Enter */
+  .enter-hint{display:inline-flex;align-items:center;gap:8px;color:var(--mute);font-size:.9rem;font-weight:500}
+  .kbd{
+    display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:7px;
+    background:#fff;border:1px solid #e0d2b0;border-bottom-width:2px;color:var(--gold-deep);
+    font-weight:700;font-size:.82rem;letter-spacing:.02em;box-shadow:0 1px 1px rgba(120,90,30,.08);
+  }
+  .kbd .ico{width:14px;height:14px;vertical-align:0}
+
+  /* ปุ่ม */
+  button{box-shadow:none}
+  .login-box button{
+    background:var(--gold-grad);color:#fff;font-weight:600;letter-spacing:.02em;
+    box-shadow:0 1px 2px rgba(120,90,30,.3),0 6px 14px rgba(168,122,42,.28),inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  .login-box button:hover{filter:brightness(1.05)}
+  .btn-gray{background:#fff;color:var(--slate);border:1px solid #e4d8bd}
+  .btn-gray:hover{background:var(--cream)}
+  .icon-btn.btn-fb,.icon-btn.btn-red{
+    background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 1px 2px rgba(120,90,30,.06);
+  }
+  .icon-btn.btn-fb{color:var(--gold-deep)}
+  .icon-btn.btn-red{color:var(--neg)}
+  .icon-btn.btn-fb:hover{background:#fff6e0;border-color:#e6c27a}
+  .icon-btn.btn-red:hover{background:#fff1ef;border-color:#f1c2bb}
+
+  /* ตาราง */
+  .table-wrap{border:1px solid var(--line);border-radius:14px;background:#fff}
+  th{background:var(--cream);color:var(--gold-deep);font-weight:600;letter-spacing:.03em;border-bottom:1px solid var(--line)}
+  td{border-bottom:1px solid var(--line-2);color:var(--ink-2)}
+  tbody tr:nth-child(odd),tbody tr:nth-child(even){background:#fff}
+  tbody tr:hover{background:#fffaf0}
+  tbody tr:last-child td{border-bottom:none}
+  td.c-date{color:var(--slate);font-weight:500}
+  td.c-by{color:var(--ink-2);font-weight:500}
+
+  /* สถานะ */
+  .status{border:1px solid transparent;font-weight:600}
+  .status-ok{background:#ecfdf3;color:#067647;border-color:#abefc6}
+  .status-err{background:#fef3f2;color:#b42318;border-color:#fecdca}
+  .status-info{background:#fff6e0;color:#8a6420;border-color:#f1d9a0}
+
+  #cuteArt{background:none;opacity:1}
+  .scene-svg{opacity:.97}
+  /* ================= ขยายให้ใหญ่ขึ้นบนหน้าจอคอม (ปรับตามความสูงจอ) ================= */
+  @media (min-width:701px){
+    .container{padding:clamp(8px,1.6vh,16px) 20px}
+    #adminView > .card{padding:clamp(6px,1.3vh,14px) 22px;margin-bottom:clamp(5px,1vh,10px)}
+    .pick-card{gap:18px}
+    .pick-card .app-icon{width:clamp(42px,6vh,60px);height:clamp(42px,6vh,60px);border-radius:18px}
+    .pick-card .app-icon .ico{width:clamp(26px,4vh,36px);height:clamp(26px,4vh,36px)}
+    .pick-row{gap:16px}
+    .lbl{font-size:clamp(.85rem,1.9vh,1rem);margin-bottom:clamp(3px,.9vh,8px)}
+    .lbl .cnt{font-size:.85rem;padding:2px 12px}
+    .wheel{--ih:clamp(32px,4.6vh,44px);--half:1}
+    .wheel-item{font-size:clamp(1.1rem,2.5vh,1.3rem)}
+
+    #txSection{padding:clamp(8px,1.5vh,16px) 24px}
+    #txSection h2{font-size:clamp(1.15rem,2.8vh,1.5rem);margin-bottom:clamp(6px,1.2vh,12px)}
+    #txSection h2 .app-icon{width:clamp(32px,4.6vh,42px);height:clamp(32px,4.6vh,42px);border-radius:12px}
+    #formBox{padding:clamp(6px,1.3vh,14px) 20px;margin-bottom:clamp(5px,1vh,10px)}
+    #formTitle{font-size:clamp(1rem,2.3vh,1.25rem);margin-bottom:clamp(4px,1vh,12px)}
+    .form-group-row{gap:16px;margin-bottom:clamp(5px,1.1vh,12px)}
+    .form-group-row input{font-size:clamp(1.05rem,2.6vh,1.4rem);padding:6px 14px;border-radius:12px;min-height:clamp(36px,5vh,50px)}
+    #saveBtn,#cancelEditBtn{font-size:clamp(1.05rem,2.3vh,1.25rem);padding:clamp(6px,1.2vh,12px) 30px;border-radius:12px}
+    .status{font-size:.95rem;padding:5px 14px}
+
+    th,td{padding:clamp(5px,1.2vh,13px) 14px}
+    table{font-size:clamp(1rem,2.1vh,1.1rem)}
+    th{font-size:clamp(.95rem,2vh,1.05rem)}
+    table .icon-btn{width:clamp(30px,4vh,36px);height:clamp(30px,4vh,36px)}
+    table .icon-btn .ico{width:19px;height:19px}
+
+    .scene-svg{max-height:240px;max-width:620px}
+  }
+</style>
+</head>
+<body>
+
+<!-- ชุดไอคอน SVG (ใช้แทนอีโมจิทั้งหมด) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-lock" viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M21 18v1c0 1.1-.9 2-2 2H5c-1.11 0-2-.9-2-2V5c0-1.1.89-2 2-2h14c1.1 0 2 .9 2 2v1h-9c-1.11 0-2 .9-2 2v8c0 1.1.89 2 2 2h9zm-9-2h10V8H12v8zm4-2.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></symbol>
+  <symbol id="i-bank" viewBox="0 0 24 24"><path d="M4 10v7h3v-7H4zm6 0v7h3v-7h-3zM2 22h19v-3H2v3zm14-12v7h3v-7h-3zm-4.5-9L2 6v2h19V6l-9.5-5z"/></symbol>
+  <symbol id="i-person" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></symbol>
+  <symbol id="i-enter" viewBox="0 0 24 24"><path d="M19 7v4H5.83l3.58-3.59L8 6l-6 6 6 6 1.41-1.41L5.83 13H21V7z"/></symbol>
+  <symbol id="i-login" viewBox="0 0 24 24"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></symbol>
+</svg>
+
+<div class="container">
+  <div id="loginView" class="login-box card">
+    <h1><span class="app-icon green"><svg class="ico"><use href="#i-lock"/></svg></span>Super Admin Login</h1>
+    <input id="adminPassword" type="password" placeholder="รหัสผ่าน" required>
+    <button onclick="login()"><svg class="ico"><use href="#i-login"/></svg>เข้าสู่ระบบ</button>
+    <p id="loginError" style="color:red;margin-top:10px;font-size:0.9rem"></p>
+  </div>
+
+  <div id="adminView" class="hidden">
+    <div class="card pick-card">
+      <span class="app-icon ig" title="ระบบจัดการออมทรัพย์"><svg class="ico"><use href="#i-wallet"/></svg></span>
+
+      <!-- select ซ่อนไว้ ใช้เป็นตัวเก็บค่าที่เลือก (วงล้อจะซิงก์กับตัวนี้) -->
+      <select id="receiverSelect" class="hidden" tabindex="-1" aria-hidden="true"></select>
+      <select id="studentSelect" class="hidden" tabindex="-1" aria-hidden="true"></select>
+
+      <div class="pick-row">
+        <div>
+          <div class="lbl"><svg class="ico"><use href="#i-bank"/></svg>1) ผู้รับฝาก</div>
+          <div class="wheel" id="wheelR"></div>
+        </div>
+        <div>
+          <div class="lbl"><svg class="ico"><use href="#i-person"/></svg>2) ผู้ฝาก<span class="cnt hidden" id="studentCount"></span></div>
+          <div class="wheel" id="wheelS"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="txSection" class="card hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <h2><span class="app-icon green sm"><svg class="ico"><use href="#i-list"/></svg></span><span id="txTitle">รายการเดินบัญชี</span></h2>
+      </div>
+
+      <div id="formBox" class="form-box">
+        <h3 id="formTitle"></h3>
+
+        <div class="form-group-row">
+          <div class="form-col-date">
+            <label class="lbl" for="addDate">วันที่</label>
+            <input type="date" id="addDate">
+          </div>
+          <div class="form-col-money">
+            <div>
+              <label class="lbl" for="addDeposit">ฝาก (บาท)</label>
+              <input type="number" id="addDeposit" enterkeyhint="done" autocomplete="off" placeholder="0.00" step="0.01" min="0" inputmode="decimal" style="color: #10b981; font-weight: bold;">
+            </div>
+            <div>
+              <label class="lbl" for="addWithdraw">ถอน (บาท)</label>
+              <input type="number" id="addWithdraw" enterkeyhint="done" autocomplete="off" placeholder="0.00" step="0.01" min="0" inputmode="decimal" style="color: #ef4444; font-weight: bold;">
+            </div>
+            <div>
+              <label class="lbl" for="addTransfer">โอน (บาท)</label>
+              <input type="number" id="addTransfer" enterkeyhint="done" autocomplete="off" placeholder="0.00" step="0.01" min="0" inputmode="decimal" style="color: #f59e0b; font-weight: bold;">
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:0;">
+          <button id="cancelEditBtn" class="btn-gray hidden" onclick="resetForm()"><svg class="ico"><use href="#i-close"/></svg>ยกเลิกการแก้ไข</button>
+        </div>
+        <p id="addStatus" style="margin-top:6px;font-size:0.8rem"></p>
+      </div>
+
+      <div id="tableWrap" class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="c-date">วันที่</th>
+              <th class="num c-carry">ยอด<br>ยกมา</th>
+              <th class="num">ฝาก</th>
+              <th class="num">ถอน</th>
+              <th class="num">โอน</th>
+              <th class="num">คงเหลือ</th>
+              <th class="c-by">ผู้ฝาก</th>
+              <th>จัดการ</th>
+            </tr>
+          </thead>
+          <tbody id="txBody"></tbody>
+        </table>
+      </div>
+
+      <!-- ฉากการออมทรัพย์: ต้นไม้เงิน - หมู - กราฟ -->
+      <div id="cuteArt">
+        <svg class="scene-svg" viewBox="0 0 400 160" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6c27a"/><stop offset="1" stop-color="#b8893b"/></linearGradient>
+            <linearGradient id="navy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0b765"/><stop offset="1" stop-color="#a87a2a"/></linearGradient>
+            <linearGradient id="gline" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c9983f"/><stop offset="1" stop-color="#7a5714"/></linearGradient>
+          </defs>
+          <!-- เหรียญทอง (ซ้าย) -->
+          <g class="float-group">
+            <ellipse cx="110" cy="142" rx="44" ry="6" fill="#a87a2a" opacity=".12"/>
+            <g>
+              <ellipse cx="110" cy="128" rx="32" ry="9" fill="#b8893b"/>
+              <rect x="78" y="116" width="64" height="12" fill="#c99a4b"/>
+              <ellipse cx="110" cy="116" rx="32" ry="9" fill="url(#gold)"/>
+              <ellipse cx="110" cy="108" rx="32" ry="9" fill="#b8893b"/>
+              <rect x="78" y="96" width="64" height="12" fill="#c99a4b"/>
+              <ellipse cx="110" cy="96" rx="32" ry="9" fill="url(#gold)"/>
+              <ellipse cx="110" cy="96" rx="22" ry="5.6" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1"/>
+              <text x="110" y="99.5" font-size="9" font-family="Inter,Arial" font-weight="700" fill="#fff" fill-opacity=".9" text-anchor="middle">฿</text>
+            </g>
+          </g>
+          <!-- กราฟเติบโต (ขวา) -->
+          <g>
+            <line x1="226" y1="136" x2="352" y2="136" stroke="#e4d8bd" stroke-width="1.5" stroke-linecap="round"/>
+            <rect x="238" y="108" width="18" height="28" rx="4" fill="#f6ecd2" class="bar bar1"/>
+            <rect x="268" y="90" width="18" height="46" rx="4" fill="#ecd7a3" class="bar bar2"/>
+            <rect x="298" y="66" width="18" height="70" rx="4" fill="#d9b568" class="bar bar3"/>
+            <rect x="328" y="40" width="18" height="96" rx="4" fill="url(#navy)" class="bar bar3"/>
+            <path d="M 236 98 C 262 90, 282 72, 304 56 S 334 30, 346 24" fill="none" stroke="url(#gline)" stroke-width="2.4" stroke-linecap="round"/>
+            <circle cx="346" cy="24" r="4.5" fill="#fff" stroke="#b8893b" stroke-width="2" class="coin-pulse"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const MASTER_API = 'https://script.google.com/macros/s/AKfycbwUEz0s2i9SQQ6hWVUpg0mIr8Oq-4ckJxhYR_vuy5sVwG6tyBMiMsQhu2ki03F3ceF3/exec';
+function isMobile(){return window.matchMedia('(max-width:700px)').matches;}
+function visRows(){return 3;}
+const UNASSIGNED = '__unassigned__';
+
+let adminPassword = '';
+let currentTabName = '';
+let receiverData = { receivers: [], unassigned: [] };
+let txCache = [];
+let editingRow = null;
+let busy = false;
+
+const txStore = {};
+let opQueue = Promise.resolve(), pendingOps = 0;
+function clone(a) { return JSON.parse(JSON.stringify(a || [])); }
+
+function $(id){return document.getElementById(id);}
+function show(id){['loginView','adminView'].forEach(x=>$(x).classList.toggle('hidden',x!==id));}
+function num(v){
+  v=String(v==null?'':v).replace(/[๐-๙]/g,function(c){return String(c.charCodeAt(0)-0x0E50);}).replace(/,/g,'').trim();
+  const n=parseFloat(v);return isNaN(n)?0:n;
+}
+function fmt(n){return (Number(n)||0).toLocaleString('th-TH',{minimumFractionDigits:0,maximumFractionDigits:2});}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function ico(name,cls){return '<svg class="ico'+(cls?' '+cls:'')+'" aria-hidden="true"><use href="#i-'+name+'"/></svg>';}
+function todayStr(){
+  const d=new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function addOpt(sel,value,text){
+  const o=document.createElement('option');
+  o.value=value;o.textContent=text;sel.appendChild(o);
+}
+function hasOpt(sel,v){return Array.prototype.some.call(sel.options,function(o){return o.value===v;});}
+function saveLogin(p){try{localStorage.setItem('admin_pass',p);}catch(e){}}
+function clearLogin(){try{localStorage.removeItem('admin_pass');}catch(e){}}
+
+/* ===================== วงล้อเลือก (สไตล์ iPhone) ===================== */
+function Wheel(el,onChange){
+  const sc=document.createElement('div');sc.className='wheel-scroll';
+  const hl=document.createElement('div');hl.className='wheel-hl';
+  el.appendChild(hl);el.appendChild(sc);
+  const w={items:[],cur:-1,busy:false,sig:''};
+  let timer=0,raf=0,dragging=false,sy=0,st=0,moved=false;
+
+  function ih(){return parseFloat(getComputedStyle(el).getPropertyValue('--ih'))||40;}
+  function paint(){
+    const pos=sc.scrollTop/ih(),kids=sc.children;
+    for(let i=0;i<kids.length;i++){
+      const d=Math.abs(i-pos);
+      kids[i].style.opacity=Math.max(.25,1-d*.3).toFixed(2);
+      kids[i].style.transform='scale('+Math.max(.78,1-d*.06).toFixed(3)+')';
+    }
+  }
+  function settle(){
+    w.busy=false;
+    if(!w.items.length)return;
+    const h=ih();
+    const idx=Math.max(0,Math.min(w.items.length-1,Math.round(sc.scrollTop/h)));
+    if(Math.abs(sc.scrollTop-idx*h)>1&&!dragging)sc.scrollTo({top:idx*h,behavior:'smooth'});
+    if(idx!==w.cur){w.cur=idx;onChange(w.items[idx].value);}
+  }
+  sc.addEventListener('scroll',function(){
+    w.busy=true;
+    if(!raf)raf=requestAnimationFrame(function(){raf=0;paint();});
+    clearTimeout(timer);timer=setTimeout(settle,150);
+  },{passive:true});
+
+  sc.addEventListener('click',function(e){
+    if(moved){moved=false;return;}
+    const t=e.target.closest('.wheel-item');
+    if(!t)return;
+    sc.scrollTo({top:Number(t.dataset.i)*ih(),behavior:'smooth'});
+  });
+
+  /* ลากด้วยเมาส์บนคอมพิวเตอร์ */
+  sc.addEventListener('mousedown',function(e){
+    dragging=true;moved=false;sy=e.clientY;st=sc.scrollTop;
+    sc.style.scrollSnapType='none';
+  });
+  window.addEventListener('mousemove',function(e){
+    if(!dragging)return;
+    const dy=e.clientY-sy;
+    if(Math.abs(dy)>3)moved=true;
+    sc.scrollTop=st-dy;
+  });
+  window.addEventListener('mouseup',function(){
+    if(!dragging)return;
+    dragging=false;
+    sc.style.scrollSnapType='';
+    clearTimeout(timer);timer=setTimeout(settle,60);
+  });
+
+  w.setItems=function(items){
+    const sig=JSON.stringify(items);
+    if(sig===w.sig)return;
+    w.sig=sig;w.items=items;w.cur=-1;
+    sc.innerHTML='';
+    items.forEach(function(it,i){
+      const d=document.createElement('div');
+      d.className='wheel-item';d.dataset.i=i;
+      d.textContent=it.label;d.title=it.label;
+      sc.appendChild(d);
+    });
+    paint();
+  };
+  w.select=function(value,smooth){
+    let idx=w.items.findIndex(function(x){return x.value===value;});
+    if(idx<0)idx=0;
+    if(idx===w.cur)return;
+    w.cur=idx;
+    const top=idx*ih();
+    if(smooth){sc.scrollTo({top:top,behavior:'smooth'});}
+    else{
+      sc.scrollTop=top;
+      requestAnimationFrame(function(){if(w.cur===idx)sc.scrollTop=idx*ih();paint();});
+    }
+  };
+  w.refit=function(){if(w.cur>=0)sc.scrollTop=w.cur*ih();paint();};
+  return w;
+}
+
+const wheelR=Wheel($('wheelR'),function(v){$('receiverSelect').value=v;onReceiverChange();});
+const wheelS=Wheel($('wheelS'),function(v){$('studentSelect').value=v;onStudentChange();});
+
+function syncWheel(w,sel,emptyText){
+  let items=Array.prototype.map.call(sel.options,function(o){return {value:o.value,label:o.textContent};});
+  if(!items.length)items=[{value:'',label:emptyText}];
+  w.setItems(items);
+  w.select(sel.value||items[0].value,false);
+}
+function updateStudentCount(){
+  const sel=$('studentSelect'),c=$('studentCount');
+  if(!sel.options.length){c.classList.add('hidden');return;}
+  c.textContent=(sel.selectedIndex+1)+'/'+sel.options.length;
+  c.classList.remove('hidden');
+}
+
+/* ===================== เรียก API ===================== */
+function api(params,timeoutMs){
+  return new Promise(function(resolve,reject){
+    const cb='jsonp_cb_'+Date.now()+'_'+Math.floor(Math.random()*1000000);
+    const s=document.createElement('script');
+    let finished=false;
+    const cleanup=function(){
+      clearTimeout(timer);
+      delete window[cb];
+      if(s.parentNode)s.parentNode.removeChild(s);
+    };
+    const timer=setTimeout(function(){
+      if(finished)return;
+      finished=true;
+      cleanup();
+      window[cb]=function(){delete window[cb];};
+      reject(new Error('เซิร์ฟเวอร์ตอบช้าเกินไป กรุณาลองใหม่'));
+    },timeoutMs||90000);
+    window[cb]=function(data){
+      if(finished)return;
+      finished=true;
+      cleanup();
+      resolve(data);
+    };
+    s.onerror=function(){
+      if(finished)return;
+      finished=true;
+      cleanup();
+      reject(new Error('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ (กรุณา Deploy Master เป็น New version)'));
+    };
+    const q=Object.assign({password:adminPassword},params,{callback:cb,t:Date.now()});
+    s.src=MASTER_API+'?'+Object.keys(q).map(function(k){
+      return encodeURIComponent(k)+'='+encodeURIComponent(q[k]==null?'':q[k]);
+    }).join('&');
+    document.body.appendChild(s);
+  });
+}
+
+function setStatus(text,kind){
+  const el=$('addStatus');
+  el.innerHTML='';
+  if(!text)return;
+  const map={ok:'ok',err:'alert',info:'clock'};
+  const sp=document.createElement('span');
+  sp.className='status'+(kind?' status-'+kind:'');
+  sp.innerHTML=(map[kind]?ico(map[kind],kind==='info'?'spin':''):'')+'<span>'+esc(text)+'</span>';
+  el.appendChild(sp);
+}
+
+async function login(){
+  const pass=$('adminPassword').value;
+  if(!pass)return alert('กรุณากรอกรหัสผ่าน');
+  $('loginError').textContent='กำลังตรวจสอบและโหลดรายชื่อ...';
+  try{
+    const data=await api({action:'getReceivers',password:pass},90000);
+    if(!data.ok){
+      let msg=data.error||'เข้าสู่ระบบไม่สำเร็จ';
+      if(data.error==='unauthorized'){msg='รหัสผ่านไม่ถูกต้อง';clearLogin();}
+      else if(data.error==='unknown action'){msg='Master ยังเป็นโค้ดเก่า (ต้อง Deploy เป็น New version)';}
+      $('loginError').textContent=msg;
+      return;
+    }
+    $('loginError').textContent='';
+    adminPassword=pass;
+    saveLogin(pass);
+    receiverData=data.data||{receivers:[],unassigned:[]};
+    show('adminView');
+    populateReceivers();
+    onReceiverChange();
+    startPolling();
+  }catch(e){
+    $('loginError').textContent=e.message;
+  }
+}
+
+function logout(){
+  clearLogin();
+  adminPassword='';
+  stopPolling();
+  currentTabName='';
+  show('loginView');
+  $('adminPassword').value='';
+  $('loginError').textContent='';
+}
+
+function populateReceivers(){
+  const sel=$('receiverSelect');
+  const prev=sel.value;
+  sel.innerHTML='';
+  receiverData.receivers.forEach(function(r){
+    addOpt(sel,r.name,firstName(r.name));
+  });
+  if(receiverData.unassigned.length){
+    addOpt(sel,UNASSIGNED,'ไม่มีผู้รับฝาก');
+  }
+  if(prev&&hasOpt(sel,prev))sel.value=prev;
+  syncWheel(wheelR,sel,'ไม่มีรายชื่อ');
+}
+
+function studentsOf(key){
+  if(key===UNASSIGNED)return receiverData.unassigned;
+  const r=receiverData.receivers.find(function(x){return x.name===key;});
+  return r?r.students:[];
+}
+
+function fillStudents(keepPrev){
+  const key=$('receiverSelect').value;
+  const sel=$('studentSelect');
+  const prev=sel.value;
+  sel.innerHTML='';
+  const list=key?studentsOf(key):[];
+  list.forEach(function(s){addOpt(sel,s.tabName,firstName(s.fullName));});
+  if(keepPrev&&prev&&hasOpt(sel,prev))sel.value=prev;
+  else if(sel.options.length)sel.selectedIndex=0;
+  syncWheel(wheelS,sel,'ไม่มีผู้ฝาก');
+  updateStudentCount();
+}
+
+function defaultBy(){
+  const k=$('receiverSelect').value;
+  return (k&&k!==UNASSIGNED)?k:'';
+}
+
+function onReceiverChange(){
+  currentTabName='';
+  editingRow=null;
+  setStatus('');
+  $('txSection').classList.add('hidden');
+  fillStudents(false);
+  if($('studentSelect').value)onStudentChange();
+}
+
+function onStudentChange(){
+  const tab=$('studentSelect').value;
+  setStatus('');
+  editingRow=null;
+  updateStudentCount();
+  if(!tab){
+    currentTabName='';
+    $('txSection').classList.add('hidden');
+    return;
+  }
+  currentTabName=tab;
+  delete $('tableWrap').dataset.scrolled;
+  txCache=clone(txStore[tab]);
+  $('txSection').classList.remove('hidden');
+  $('txTitle').textContent='รายการเดินบัญชี: '+tab;
+  resetForm();
+  if(txStore[tab])renderTransactions();else $('txBody').innerHTML='';
+  loadTransactions();
+}
+
+/* บันทึกสำเร็จ -> ไปผู้ฝากคนถัดไปของผู้รับฝากคนเดิม และหมุนวงล้อตาม */
+function advanceNext(){
+  const list=studentsOf($('receiverSelect').value);
+  const idx=list.findIndex(function(s){return s.tabName===currentTabName;});
+  if(idx<0)return;
+  if(idx>=list.length-1){
+    setStatus('บันทึกสำเร็จ — เป็นผู้ฝากคนสุดท้ายของผู้รับฝากนี้แล้ว','ok');
+    return;
+  }
+  const next=list[idx+1];
+  $('studentSelect').value=next.tabName;
+  wheelS.select(next.tabName,true);
+  onStudentChange();
+  setStatus('บันทึกสำเร็จ → ถัดไป: '+firstName(next.fullName),'ok');
+  try{$('addDeposit').focus();}catch(e){}
+}
+
+async function reloadReceivers(){
+  const data=await api({action:'getReceivers'},90000);
+  if(!data.ok)throw new Error(data.error||'โหลดรายชื่อไม่สำเร็จ');
+  applyReceivers(data.data);
+}
+function applyReceivers(d){
+  receiverData=d;
+  const prevR=$('receiverSelect').value;
+  const prevS=$('studentSelect').value;
+  populateReceivers();
+  if(prevR&&$('receiverSelect').value===prevR){
+    fillStudents(true);
+    if(!(prevS&&$('studentSelect').value===prevS))onStudentChange();
+  }else{
+    onReceiverChange();
+  }
+}
+
+let loadingNow=false, loadingTab='';
+async function loadTransactions(silent){
+  const tabName=currentTabName;
+  if(!tabName||(loadingNow&&loadingTab===tabName))return;
+  loadingNow=true;loadingTab=tabName;
+  try{
+    const data=await api({action:'getTransactions',tabName:tabName},90000);
+    if(tabName!==currentTabName||pendingOps)return;
+    if(!data.ok)throw new Error(data.error||'ไม่ทราบสาเหตุ');
+    const rows=data.data||[];
+    const changed=JSON.stringify(rows)!==JSON.stringify(txStore[tabName]);
+    txStore[tabName]=rows;
+    if(changed){txCache=clone(rows);renderTransactions();}
+  }catch(e){
+    if(!silent&&tabName===currentTabName){
+      alert('โหลดข้อมูลไม่สำเร็จ: '+e.message);
+    }
+  }finally{
+    if(loadingTab===tabName)loadingNow=false;
+  }
+}
+
+function getCurrentStudentName() {
+  const key = $('receiverSelect').value;
+  if (!key) return '';
+  const list = studentsOf(key);
+  const student = list.find(function(s){ return s.tabName === currentTabName; });
+  return student ? student.fullName : currentTabName;
+}
+
+function renderTransactions(){
+  const tbody=$('txBody');
+  const wrap=$('tableWrap');
+  const mob=isMobile();
+
+  const wasAtBottom = (wrap.scrollHeight - wrap.scrollTop - wrap.clientHeight < 50);
+
+  tbody.innerHTML='';
+  if(!txCache.length){
+    tbody.innerHTML='<tr><td class="empty" colspan="8" style="text-align:center;padding:20px;color:#94a3b8">ยังไม่มีรายการ</td></tr>';
+    fitTable();
+    return;
+  }
+
+  const list=txCache;
+  const studentName = getCurrentStudentName();
+
+  list.forEach(function(tx){
+    const tr=document.createElement('tr');
+    if(tx.pending)tr.style.opacity='.55';
+    tr.innerHTML=
+      '<td class="c-date" title="'+esc(tx.date)+'">'+esc(shortDate(tx.date))+'</td>'+
+      '<td class="num c-carry">'+fmt(tx.carry)+'</td>'+
+      '<td class="num" style="color:#0f9d6b; font-weight:600">'+(tx.deposit?fmt(tx.deposit):'-')+'</td>'+
+      '<td class="num" style="color:#c8364d; font-weight:600">'+(tx.withdraw?fmt(tx.withdraw):'-')+'</td>'+
+      '<td class="num" style="color:#b7791f; font-weight:600">'+(tx.transfer?fmt(tx.transfer):'-')+'</td>'+
+      '<td class="num" style="color:#0f172a; font-weight:700">'+fmt(tx.balance)+'</td>'+
+      '<td class="c-by">'+esc(firstName(studentName))+'</td>'+
+      '<td style="white-space:nowrap">'+(tx.pending?ico('clock','spin'):
+        '<div class="acts">'+
+        '<button class="icon-btn btn-fb" title="แก้ไข" aria-label="แก้ไข" onclick="editTx('+Number(tx.rowIndex)+')">'+ico('edit')+'</button>'+
+        '<button class="icon-btn btn-red" title="ลบ" aria-label="ลบ" onclick="deleteTx('+Number(tx.rowIndex)+')">'+ico('trash')+'</button>'+
+        '</div>')+
+      '</td>';
+    tbody.appendChild(tr);
+  });
+
+  fitTable();
+
+  if (mob && (!wrap.dataset.scrolled || wasAtBottom)) {
+    requestAnimationFrame(function() {
+      requestAnimationFrame(function() {
+        wrap.scrollTop = wrap.scrollHeight;
+        wrap.dataset.scrolled = 'true';
+      });
+    });
+  }
+}
+
+function fitScale(){
+  const wrap=$('tableWrap'),tbl=wrap.querySelector('table');
+  if(!wrap.offsetParent)return;
+  if(isMobile()) return;
+  tbl.style.fontSize='18px';tbl.style.width='auto';
+  const nat=tbl.offsetWidth,avail=wrap.clientWidth;
+  tbl.style.width='';
+  const size=18*avail/nat;
+  tbl.style.fontSize=(size>=16.2)?'':Math.max(size,6).toFixed(2)+'px';
+}
+
+function fitMobileTable(){
+  const wrap=$('tableWrap');
+  const rows=$('txBody').rows;
+  if(!isMobile() || rows.length===0) return;
+
+  const thead = wrap.querySelector('thead');
+  const rowHeight = rows[0].offsetHeight;
+  const headerHeight = thead ? thead.offsetHeight : 35;
+
+  const h = headerHeight + (rowHeight * 3) + 2;
+  wrap.style.maxHeight = h + 'px';
+}
+
+function fitTable(){
+  fitScale();
+  const wrap=$('tableWrap');
+  const rows=$('txBody').rows;
+
+  if(isMobile()) {
+    fitMobileTable();
+    return;
+  }
+
+  wrap.style.maxHeight='';
+  const n=visRows();
+  if(rows.length<=n||!wrap.offsetParent)return;
+  const first=rows[rows.length-n],last=rows[rows.length-1];
+  const h=wrap.querySelector('thead').offsetHeight+(last.offsetTop+last.offsetHeight-first.offsetTop)
+    +(parseFloat(getComputedStyle(last).marginBottom)||0);
+  wrap.style.maxHeight=(h+2)+'px';
+  wrap.scrollTop=wrap.scrollHeight;
+}
+window.addEventListener('resize',fitTable);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitTable);
+if(window.matchMedia){
+  const mq=window.matchMedia('(max-width:700px)');
+  const onMq=function(){renderTransactions();wheelR.refit();wheelS.refit();};
+  (mq.addEventListener?mq.addEventListener('change',onMq):mq.addListener(onMq));
+}
+function shortDate(d){
+  d=String(d||'').trim();
+  let m=/^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(d);
+  if(m)return m[3].padStart(2,'0')+'/'+m[2].padStart(2,'0')+'/'+m[1].slice(2);
+  m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(d);
+  if(m)return m[1].padStart(2,'0')+'/'+m[2].padStart(2,'0')+'/'+m[3].slice(2);
+  return d;
+}
+function primeSpeech(){
+  try{if(window.speechSynthesis){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u);}}catch(e){}
+}
+/* เลือกเสียงไทยในเครื่องที่ดีที่สุด (Premium/Enhanced/Neural/Google มาก่อน) */
+function bestThaiVoice(){
+  if(!window.speechSynthesis)return null;
+  const th=speechSynthesis.getVoices().filter(function(v){return /^th/i.test(v.lang);});
+  if(!th.length)return null;
+  const score=function(v){
+    const n=v.name.toLowerCase();let sc=0;
+    if(/premium|enhanced|neural|natural|online/.test(n))sc+=10;
+    if(/google/.test(n))sc+=6;
+    if(/narisa|premwadee|achara/.test(n))sc+=4;
+    if(!v.localService)sc+=2;
+    return sc;
+  };
+  return th.sort(function(a,b){return score(b)-score(a);})[0];
+}
+function speakLocal(text){
+  try{
+    if(!window.speechSynthesis)return;
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang='th-TH';u.rate=.95;u.pitch=1;
+    const v=bestThaiVoice();if(v)u.voice=v;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+/* เสียงคนจริง: ใช้เสียงอ่านภาษาไทยออนไลน์ก่อน ถ้าไม่ได้ค่อยใช้เสียงในเครื่อง */
+let speakChain=Promise.resolve();
+function speak(text){
+  if(!text)return;
+  speakChain=speakChain.then(function(){
+    return new Promise(function(resolve){
+      let done=false;
+      const finish=function(){if(!done){done=true;resolve();}};
+      const fallback=function(){
+        if(done)return;
+        speakLocal(text);finish();
+      };
+      try{
+        const a=new Audio('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=th&q='+encodeURIComponent(text));
+        a.preload='auto';
+        a.onended=finish;
+        a.onerror=fallback;
+        const t=setTimeout(function(){if(a.paused&&!done){fallback();}},4000);
+        a.onplaying=function(){clearTimeout(t);};
+        const pr=a.play();
+        if(pr&&pr.catch)pr.catch(function(){clearTimeout(t);fallback();});
+      }catch(e){fallback();}
+    });
+  });
+}
+if(window.speechSynthesis)speechSynthesis.onvoiceschanged=function(){};
+function firstName(n){return String(n||'').trim().split(/\s+/)[0]||'';}
+
+function setFormMode(edit,dateText){
+  $('formTitle').innerHTML=edit
+    ? ico('edit')+'<span>แก้ไขรายการวันที่ '+esc(dateText)+'</span>'
+    : ico('plus')+'<span>เพิ่มรายการใหม่</span>';
+}
+
+function resetForm(keepStatus){
+  editingRow=null;
+  $('addDate').value=todayStr();
+  $('addDeposit').value='';
+  $('addWithdraw').value='';
+  $('addTransfer').value='';
+  setFormMode(false);
+  $('cancelEditBtn').classList.add('hidden');
+  $('formBox').classList.remove('editing');
+  if(keepStatus!==true)setStatus('');
+}
+
+function editTx(rowIndex){
+  const tx=txCache.find(function(t){return t.rowIndex===rowIndex;});
+  if(!tx)return;
+  editingRow=rowIndex;
+  $('addDate').value=/^\d{4}-\d{2}-\d{2}$/.test(tx.date)?tx.date:'';
+  $('addDeposit').value=tx.deposit||'';
+  $('addWithdraw').value=tx.withdraw||'';
+  $('addTransfer').value=tx.transfer||'';
+  setFormMode(true,tx.date);
+  $('cancelEditBtn').classList.remove('hidden');
+  $('formBox').classList.add('editing');
+  setStatus('');
+  $('formBox').scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+function recompute(list,base){
+  let bal=Number(base)||0;
+  list.forEach(function(t){
+    t.carry=bal;
+    bal=Math.round((bal+(Number(t.deposit)||0)-(Number(t.withdraw)||0)-(Number(t.transfer)||0))*100)/100;
+    t.balance=bal;
+  });
+}
+
+function applyLocal(kind,row,rowIndex){
+  const base=txCache.length?(Number(txCache[0].carry)||0):0;
+  if(kind!=='add')txCache=txCache.filter(function(t){return t.rowIndex!==rowIndex;});
+  if(kind!=='delete'){
+    const nt={rowIndex:-1,date:row.date,deposit:row.deposit,withdraw:row.withdraw,
+              transfer:row.transfer,by:row.by,note:row.note,pending:true};
+    let i=txCache.length;
+    while(i>0&&String(txCache[i-1].date)>String(nt.date))i--;
+    txCache.splice(i,0,nt);
+  }
+  recompute(txCache,base);
+  renderTransactions();
+}
+
+/* advance=true : เมื่อบันทึกสำเร็จให้เลื่อนไปผู้ฝากคนถัดไป */
+function runOp(tab,params,msg,advance,say){
+  let fin=false;
+  const end=function(){if(!fin){fin=true;pendingOps--;}};
+  pendingOps++;
+  opQueue=opQueue.then(function(){
+    return api(params,90000);
+  }).then(function(json){
+    end();
+    if(!json.ok)throw new Error(json.error||'ไม่สำเร็จ');
+    txStore[tab]=json.data||[];
+    if(say)speak(say);
+    if(tab===currentTabName&&!pendingOps){
+      txCache=clone(txStore[tab]);
+      renderTransactions();
+      setStatus(msg,'ok');
+      if(advance&&editingRow===null)advanceNext();
+    }
+  }).catch(function(e){
+    end();
+    setStatus(e.message,'err');
+    if(tab===currentTabName)loadTransactions();
+  });
+}
+
+const POLL_MS=8000, RECV_POLL_MS=60000;
+let txPoll=null, rcPoll=null, recvLoading=false;
+function refreshIfIdle(){
+  if(!currentTabName||pendingOps||busy||editingRow!==null||document.hidden)return;
+  loadTransactions(true);
+}
+async function refreshReceivers(){
+  if(recvLoading||!adminPassword||busy||document.hidden)return;
+  if(wheelR.busy||wheelS.busy)return;
+  recvLoading=true;
+  try{
+    const data=await api({action:'getReceivers'},90000);
+    if(data.ok&&JSON.stringify(data.data)!==JSON.stringify(receiverData))applyReceivers(data.data);
+  }catch(e){}finally{recvLoading=false;}
+}
+function startPolling(){
+  stopPolling();
+  txPoll=setInterval(refreshIfIdle,POLL_MS);
+  rcPoll=setInterval(refreshReceivers,RECV_POLL_MS);
+}
+function stopPolling(){clearInterval(txPoll);clearInterval(rcPoll);}
+document.addEventListener('visibilitychange',function(){
+  if(!document.hidden){refreshIfIdle();refreshReceivers();}
+});
+window.addEventListener('focus',function(){refreshIfIdle();refreshReceivers();});
+window.addEventListener('beforeunload',function(e){
+  if(pendingOps){e.preventDefault();e.returnValue='';}
+});
+
+function saveTransaction(){
+  if(!currentTabName)return alert('กรุณาเลือกผู้ฝากก่อน');
+  const isEdit=editingRow!==null;
+  const date=$('addDate').value;
+  const deposit=num($('addDeposit').value);
+  const withdraw=num($('addWithdraw').value);
+  const transfer=num($('addTransfer').value);
+  if(!date&&!isEdit){setStatus('กรุณาระบุวันที่','err');return;}
+  if(!deposit&&!withdraw&&!transfer){setStatus('กรอกยอดเงินอย่างน้อย 1 ช่อง แล้วกด Enter','err');try{$('addDeposit').focus();}catch(e){}return;}
+  if(deposit<0||withdraw<0||transfer<0)return alert('ยอดเงินต้องไม่ติดลบ');
+
+  const tab=currentTabName, by=defaultBy(), note='';
+  const old=isEdit?txCache.find(function(t){return t.rowIndex===editingRow;}):null;
+  const params={action:isEdit?'updateTransaction':'addTransaction',tabName:tab,date:date,
+                deposit:deposit,withdraw:withdraw,transfer:transfer,by:by,note:note};
+  if(isEdit){params.rowIndex=editingRow;params.oldDate=old?old.date:'';}
+
+  applyLocal(isEdit?'edit':'add',
+    {date:date||(old&&old.date)||todayStr(),deposit:deposit,withdraw:withdraw,transfer:transfer,by:by,note:note},
+    editingRow);
+  const parts=[];
+  if(deposit)parts.push('ฝาก '+deposit+' บาท');
+  if(withdraw)parts.push('ถอน '+withdraw+' บาท');
+  if(transfer)parts.push('โอน '+transfer+' บาท');
+  const say=firstName(getCurrentStudentName())+' '+(isEdit?'แก้ไข ':'')+parts.join(' ');
+  primeSpeech();
+  resetForm(true);
+  setStatus('กำลังบันทึกลงชีต...','info');
+  runOp(tab,params,isEdit?'แก้ไขสำเร็จ':'บันทึกสำเร็จ',!isEdit,say);
+}
+
+function deleteTx(rowIndex){
+  const tx=txCache.find(function(t){return t.rowIndex===rowIndex;});
+  if(!tx)return;
+  const detail='\n\nวันที่ '+tx.date+'\nฝาก '+fmt(tx.deposit)+' / ถอน '+fmt(tx.withdraw)+' / โอน '+fmt(tx.transfer);
+  if(!confirm('ยืนยันการลบรายการนี้?'+detail+'\n\nลบแล้วกู้คืนจากหน้านี้ไม่ได้ และยอดคงเหลือของรายการถัดไปจะถูกคำนวณใหม่'))return;
+  const tab=currentTabName;
+  applyLocal('delete',null,rowIndex);
+  if(editingRow===rowIndex)resetForm(true);
+  setStatus('กำลังลบ...','info');
+  runOp(tab,{action:'deleteTransaction',tabName:tab,rowIndex:rowIndex,oldDate:tx.date},'ลบรายการแล้ว',false);
+}
+
+window.addEventListener('DOMContentLoaded',function(){
+  setFormMode(false);
+  ['addDeposit','addWithdraw','addTransfer'].forEach(function(id){
+    const el=$(id);
+    el.setAttribute('autocorrect','off');el.setAttribute('autocapitalize','none');
+  });
+  ['addDate','addDeposit','addWithdraw','addTransfer'].forEach(function(id){
+    $(id).addEventListener('keydown',function(e){
+      if(e.key==='Enter'){e.preventDefault();saveTransaction();}
+    });
+  });
+  $('adminPassword').addEventListener('keydown',function(e){if(e.key==='Enter')login();});
+  let saved=null;
+  try{saved=localStorage.getItem('admin_pass');}catch(e){}
+  if(saved){$('adminPassword').value=saved;login();}
+});
+</script>
+</body>
+</html>
